@@ -1,0 +1,111 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>旅行邮票铺｜把照片做成一枚复古邮票 · 像素足迹</title>
+<meta name="description" content="用一张照片做旅行纪念邮票。选配色，写地名，盖上纪念日邮戳，保存为 PNG。免费，无需注册，照片在浏览器本地处理。">
+<link rel="canonical" href="https://xsame.cn/app-008-PixelGo-privacy/stamp.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="如果这一年只寄一张，你会选哪儿？">
+<meta property="og:description" content="选一张照片，盖上那天的邮戳。免费保存，照片留在本机。">
+<meta property="og:url" content="https://xsame.cn/app-008-PixelGo-privacy/stamp.html">
+<meta property="og:image" content="https://xsame.cn/app-008-PixelGo-privacy/stamp-card.jpg">
+<meta property="og:image:alt" content="一枚画着海边列车的纪念邮票">
+<style>
+*{box-sizing:border-box}body{min-height:100vh;margin:0;background:#f8f5ec;color:#15374a;font-family:-apple-system,"PingFang SC",sans-serif}header,main,footer{max-width:1100px;width:92%;margin:auto}header,footer,.row,.inks{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:22px 0;border-bottom:1px solid #b7c2bd;font-weight:650}small,.note{font-size:13px;color:#59696b;line-height:1.6}main{display:grid;grid-template-columns:1.16fr 1fr;gap:6%;align-items:center;padding:32px 0}.paper{background:radial-gradient(#b4c2b9 0.85px,transparent 1px) 0 0/6px 6px,#d3ded6;padding:6% 11%;display:grid;place-items:center}canvas{width:100%;height:auto;transform:rotate(-3deg);filter:drop-shadow(2px 8px 9px #284b4f32);touch-action:none;cursor:grab}h1{font:700 clamp(30px,3.2vw,45px)/1.23 "Songti SC",serif;letter-spacing:1px;margin:0 0 12px}.note{margin:8px 0 17px}button,input{font:inherit;color:inherit}button,input[type=text]{border:1px solid #b4bfba;border-radius:6px;padding:12px;background:#fffdf6;width:100%;min-width:0}button{cursor:pointer;font-weight:600}button:hover{filter:brightness(.95)}button:focus-visible,input:focus-visible{outline:3px solid coral}label{display:block;font-size:14px;flex:1;min-width:0}label input{display:block;margin-top:7px;font-size:16px}.primary{background:#163d52;color:white;border:1px solid #163d52}.inks{margin:18px 0;justify-content:flex-start}.inks button{padding:7px 12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px}.inks i{width:16px;height:16px;border-radius:100%}.inks button[aria-pressed=true]{outline:2px solid #204357;outline-offset:2px}.sub{font-size:13px;background:transparent;border:0;text-decoration:underline;text-underline-offset:4px}#status{min-height:24px;font-size:13px;color:#934125;margin:6px 0}footer{border-top:1px solid #b7c2bd;padding:22px 0 32px;font-size:14px;line-height:1.7}footer p{margin:4px 0 0;color:#536668}footer a{flex-shrink:0;color:#91432e;font-weight:bold}#loaded{margin:10px 0}input[type=range]{width:100%;accent-color:#163d52}b{font-size:17px}
+@media(max-width:750px){main{grid-template-columns:100%;gap:18px;padding:15px 0}header{padding:14px 0;font-size:14px}.paper{padding:16px}.paper canvas{max-width:min(65vw,305px)}h1{font-size:25px;margin-bottom:6px}.note{margin:4px 0 12px}.inks{margin:13px 2px;gap:10px}.inks button{padding:8px 3px}footer{display:block;padding-top:14px}footer a{display:inline-block;margin-top:8px}header small{font-size:11px}}
+footer div a{font-weight:500}
+#preview{max-width:200px;margin:12px auto;display:block}
+#preview[hidden]{display:none}#status{text-align:center}
+@media(max-width:750px){footer p a{margin:0;display:inline}button{min-height:44px}.row button{font-size:14px;padding:11px 4px}}
+</style>
+<header><span>✳　旅行邮票铺</span><small>像素足迹　／　免费制作</small></header>
+<main><div class="paper"><canvas id="art" width="1200" height="1360" aria-label="可保存的旅行邮票"></canvas></div>
+<section><h1>如果这一年只寄一张，<br>你会选哪儿？</h1>
+<p class="note">挑张照片，盖上那天的邮戳。照片只在本机处理，不上传。</p>
+<div class="row"><button id="choose" class="primary">选一张照片</button><button id="save">保存邮票 PNG</button></div>
+<input type="file" id="pick" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden>
+<div id="loaded" hidden><label>拖动画面调整位置　·　缩放<input type="range" min="1" max="3" step=".05" value="1" id="zoom"></label></div>
+<p id="status" role="status"></p><img hidden id="preview" alt="长按保存刚做好的邮票">
+<div class="row"><label>地点<input id="place" type="text" maxlength="10" value="海边末班车" placeholder="比如，归途" autocomplete="off"></label><label>邮戳日期<input id="when" type="text" maxlength="12" value="2026.12.26" placeholder="比如，初雪" autocomplete="off"></label></div>
+<div class="inks"><button aria-pressed="true"><i style="background:#164461"></i>海蓝</button><button aria-pressed="false"><i style="background:#146659"></i>松绿</button><button aria-pressed="false"><i style="background:#89372e"></i>砖红</button></div>
+<button class="sub" id="reset">换回示例插画</button>
+</section></main>
+<footer><div><b>那趟旅行，你一共走过多少地方？</b><p>在 iPhone 上打开「像素足迹」，用带定位的原照片找回去过的地方。<br>同一格的照片只算一格，预估覆盖数可能多于新增数。近一年免费，更早年份和撤销导入需 Pro。<br>邮票在本页制作，成图不带原照片的定位信息。 <a href="support.html">使用帮助</a></p></div><a target="_blank" rel="noreferrer noopener" href="https://apps.apple.com/app/apple-store/id6761253224?pt=128508980&amp;ct=pg_stamp_cn_261226&amp;mt=8">在 App Store 看像素足迹 ↗</a></footer>
+<script>
+const $=x=>document.getElementById(x),C=$('art'),g=C.getContext('2d',{willReadFrequently:true}),paper='#fff7df',pal=[['#123e5c','#d94c32','#7398a3'],['#0e544b','#c45c2b','#78a082'],['#862e29','#1d5260','#d38866']];
+let img=null,which=0,ink,hot,mid,s=13,dx=0,dy=0,serial=0,start=null;
+function rnd(){s=(s*16807)%2147483647;return s/2147483647}
+function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function dot(x,y,r,c){g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=c;g.fill()}
+function path(a,c,w){g.beginPath();a.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));if(w){g.strokeStyle=c;g.lineWidth=w;g.stroke()}else{g.closePath();g.fillStyle=c;g.fill()}}
+function type(str,x,y,n,c,max,align='left',family='"Songti SC",serif'){g.fillStyle=c;g.font='bold '+n+'px '+family;g.textAlign=align;g.fillText(str,x,y,max)}
+function scene(){
+ rect(80,80,1040,910,paper);dot(816,338,142,hot);
+ for(let i=0;i<120;i++)rect(90+rnd()*1060,160+rnd()*340,10+rnd()*115,1+rnd()*4,'#fff7df85');
+ for(let [x,y,k] of [[471,330,1],[575,272,.7],[409,255,.56]])path([[x-37*k,y-10],[x-12*k,y-5],[x,y+7],[x+17*k,y-7],[x+39*k,y-9]],ink,6*k)
+ for(let j=0;j<2;j++){
+ let a=[[68,709]];for(let x=65;x<1140;x+=6)a.push([x,540+j*88+Math.sin(x*.009+2*j)*40+Math.sin(x*.022)*15+rnd()*13]);path([...a,[1150,709]],j?ink:mid)}
+ rect(65,684,1100,360,mid);
+ for(let i=0;i<1300;i++) {let x=75+rnd()*1060,y=683+rnd()*319;rect(x,y,4+rnd()*81,rnd()*5+1,(Math.abs(x-785)<30+(y-680)*.4&&rnd()>.4)?paper:rnd()>.55?ink:'#e0e5cf')}
+ path([[68,357],[191,450],[288,533],[407,570],[493,650],[608,682],[625,720],[61,767]],ink)
+ for(let [x,y,k] of [[802,756,1],[668,704,.51]]){path([[x,y],[x+69*k,y],[x+55*k,y+13*k],[x+9*k,y+13*k]],ink);path([[x+36*k,y-95*k],[x+36*k,y-7],[x+1,y-7]],paper);path([[x+43*k,y-77*k],[x+43*k,y-7],[x+67*k,y-7]],hot)}
+ for(let i=0;i<2;i++)path([[68,940+i*18],[1144,887+i*18]],ink,9)
+ for(let x=90;x<1150;x+=146)rect(x,956-(x-90)*.05,29,100,ink)
+ g.save();g.translate(392,778);g.rotate(-.049)
+ for(let j=0;j<2;j++){let x=j*304;rect(x+15,-20,245,18,ink);rect(x,0,291,129,ink);rect(x+6,8,279,108,paper);rect(x+6,72,279,36,hot);for(let k=0;k<5;k++)rect(x+17+54*k,16,40,45,ink);for(let k of [41,233])dot(x+k,131,16,ink)}
+ g.restore()
+ for(let x of [231,1055]){rect(x,466,12,465,ink);rect(x-49,505,100,8,ink)}
+ for(let y of [437,461,484]){g.beginPath();g.moveTo(70,y+43);g.lineTo(237,y+35);g.quadraticCurveTo(650,y+164,1061,y+32);g.lineTo(1144,y+20);g.strokeStyle=ink;g.lineWidth=3;g.stroke()}
+}
+function photo(){
+ const k=Math.max(1020/img.width,898/img.height)*Number($('zoom').value),w=img.width*k,h=img.height*k;
+ dx=Math.max(-(w-1020)/2,Math.min((w-1020)/2,dx));dy=Math.max(-(h-898)/2,Math.min((h-898)/2,dy))
+ g.drawImage(img,600-w/2+dx,539-h/2+dy,w,h);
+ const data=g.getImageData(90,90,1020,898),a=data.data,colors=[ink,mid,hot,paper].map(c=>c.slice(1).match(/../g).map(z=>parseInt(z,16)));
+ let avg=0;for(let i=0;i<a.length;i+=40)avg+=(a[i]*.3+a[i+1]*.6+a[i+2]*.1);avg/=a.length/40;
+ for(let i=0;i<a.length;i+=4){let x=i/4%1020,y=Math.floor(i/4080),v=a[i]*.3+a[i+1]*.6+a[i+2]*.1+(132-avg)*.62+Math.sin((x+y)*1.2)*9+(rnd()-.5)*24;
+ let c=colors[v<78?0:v>186?3:a[i]-a[i+2]>28?2:1];a[i]=c[0];a[i+1]=c[1];a[i+2]=c[2]}
+ g.putImageData(data,90,90)
+}
+function render(){s=111;[ink,hot,mid]=pal[which];g.clearRect(0,0,1200,1360);rect(0,0,1200,1360,paper);
+ g.save();g.beginPath();g.rect(90,90,1020,898);g.clip();if(img)photo();else scene();g.restore();
+ g.strokeStyle=ink;g.lineWidth=6;g.strokeRect(72,72,1056,1216);rect(90,989,1020,7,ink)
+ type($('place').value.trim()||'在路上',108,1147,105,ink,648)
+ type('S O U V E N I R    /    旅  行  留  念',110,1231,30,ink,615);
+ g.save();g.translate(915,1108);g.rotate(-.16);for(let r of [135,125]){g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.lineWidth=r===135?7:3;g.strokeStyle=hot;g.stroke()}
+ for(let y of [-40,39])rect(-119,y,238,5,hot);
+ type($('when').value.trim()||'MEMORY',0,16,40,hot,228,'center','Georgia,serif');type('✦   ✦   ✦',0,-65,26,hot,156,'center');type('记  忆  邮  局',0,86,24,hot,170,'center');g.restore()
+ for(let i=0;i<48000;i++)rect(rnd()*1200,rnd()*1360,1+rnd()*3,1+rnd()*2,rnd()>.28?'#fff7df54':'#40270c12');
+ g.globalCompositeOperation='destination-out'
+ for(let x=20;x<1200;x+=40){dot(x,0,11,ink);dot(x,1360,11,ink)}
+ for(let y=20;y<1360;y+=40){dot(0,y,11,ink);dot(1200,y,11,ink)}g.globalCompositeOperation='source-over'
+}
+let stampURL='';
+function forget(){if(stampURL){stampURL='';$('preview').hidden=true;$('preview').removeAttribute('src');$('status').textContent=''}}
+let pending=false;function update(){forget();if(!pending){pending=requestAnimationFrame(()=>{render();pending=false})}}
+for(const x of ['place','when','zoom'])$(x).oninput=update;
+const colors=[...document.querySelectorAll('.inks button')];colors.forEach((b,i)=>b.onclick=()=>{which=i;colors.forEach((a,j)=>a.setAttribute('aria-pressed',j===which));update()})
+$('choose').onclick=()=>$('pick').click()
+$('pick').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;e.target.value='';forget();const my=++serial;
+ if(!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type)||file.size>25000000){$('status').textContent='试试 25 MB 以内的 JPG 或 PNG。';return}
+ const u=URL.createObjectURL(file);try{const pic=new Image();pic.src=u;await pic.decode();if(my!==serial)return;
+ if(!pic.width||pic.width*pic.height>52000000)throw new Error();
+ img=pic;start=null;dx=dy=0;$('zoom').value='1';$('loaded').hidden=false;$('status').textContent='已在本机处理。分享前请检查人脸和地名。';$('place').value='';$('when').value='';update()
+ }catch{if(my===serial)$('status').textContent='暂时读不了这张，换一张较小的 JPG 或 PNG 吧。'}finally{URL.revokeObjectURL(u)}
+}
+$('reset').onclick=()=>{serial++;forget();img=null;start=null;$('loaded').hidden=true;$('place').value='海边末班车';$('when').value='2026.12.26';$('status').textContent='';colors[0].click()}
+C.onpointerdown=e=>{if(!img)return;start=[e.clientX,e.clientY,dx,dy];C.setPointerCapture(e.pointerId)}
+C.onpointermove=e=>{if(!start||!img)return;const f=1200/C.clientWidth,a=Math.PI/60,x=e.clientX-start[0],y=e.clientY-start[1];dx=start[2]+(x*Math.cos(a)-y*Math.sin(a))*f;dy=start[3]+(x*Math.sin(a)+y*Math.cos(a))*f;update()}
+C.onpointercancel=C.onpointerup=()=>{start=null}
+$('save').onclick=()=>{
+ forget();if(pending){cancelAnimationFrame(pending);pending=false}render();
+ if(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches||('ontouchstart' in window && innerWidth<768)){
+   stampURL=C.toDataURL('image/png');
+   $('preview').src=stampURL;$('preview').hidden=false;$('status').textContent='长按下方邮票保存。分享前请检查人脸和地名。';
+   $('status').scrollIntoView({block:'nearest'});$('preview').scrollIntoView({block:'nearest'});
+ }else{
+   const a=document.createElement('a');a.href=C.toDataURL('image/png');a.download='旅行邮票.png';a.click();
+ }
+}
+render()
+</script></html>
