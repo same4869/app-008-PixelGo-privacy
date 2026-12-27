@@ -16,6 +16,13 @@ footer div a{font-weight:500}
 #preview{max-width:200px;margin:12px auto;display:block}
 #preview[hidden]{display:none}#status{text-align:center}
 @media(max-width:750px){footer p a{margin:0;display:inline}button{min-height:44px}.row button{font-size:14px;padding:11px 4px}}
+#strip{border:1px solid #9aaea6;background:#fffdf6;padding:11px 4px}
+#strip small{color:#536f6d;font-weight:400;margin-left:.6em}
+#preview{max-width:100%;max-height:345px;object-fit:contain}
+#result:has(#preview:not([hidden]))::before{content:"长按下图保存";display:block;text-align:center;font-size:14px;margin-top:12px}
+#after{background:#e4eee4;border-radius:8px;padding:13px 15px;margin:12px 0 0;font-size:14px;line-height:1.6}
+body:has(#after:not([hidden])) footer{display:none}
+#after a{color:#174b45;font-weight:bold;display:inline-block;padding:5px 0}
 </style>
 <header><span>✳　旅行邮票铺</span><small>像素足迹　／　免费制作</small></header>
 <main><div class="paper"><canvas id="art" width="1200" height="1360" aria-label="可保存的旅行邮票"></canvas></div>
@@ -24,9 +31,12 @@ footer div a{font-weight:500}
 <div class="row"><button id="choose" class="primary">选一张照片</button><button id="save">保存邮票 PNG</button></div>
 <input type="file" id="pick" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden>
 <div id="loaded" hidden><label>拖动画面调整位置　·　缩放<input type="range" min="1" max="3" step=".05" value="1" id="zoom"></label></div>
-<p id="status" role="status"></p><img hidden id="preview" alt="长按保存刚做好的邮票">
+<p id="status" role="status"></p>
 <div class="row"><label>地点<input id="place" type="text" maxlength="10" value="海边末班车" placeholder="比如，归途" autocomplete="off"></label><label>邮戳日期<input id="when" type="text" maxlength="12" value="2026.12.26" placeholder="比如，初雪" autocomplete="off"></label></div>
 <div class="inks"><button aria-pressed="true"><i style="background:#164461"></i>海蓝</button><button aria-pressed="false"><i style="background:#146659"></i>松绿</button><button aria-pressed="false"><i style="background:#89372e"></i>砖红</button></div>
+<button id="strip">保存三色连票 <small>同一张图，三种油墨</small></button>
+<div id="result"><img hidden id="preview" alt="长按保存刚做好的邮票">
+<div id="after" hidden>还想把这趟旅行补到地图上？<br>在 iPhone「像素足迹」里选带拍摄地点和时间的原照片。邮票没有定位，记得留好原图。近一年免费，更早年份和撤销导入需 Pro。<br><a id="mapLink" target="_blank" rel="noreferrer noopener">在 App Store 看像素足迹 ↗</a>　<a href="support.html">使用帮助</a></div></div>
 <button class="sub" id="reset">换回示例插画</button>
 </section></main>
 <footer><div><b>那趟旅行，你一共走过多少地方？</b><p>在 iPhone 上打开「像素足迹」，用带定位的原照片找回去过的地方。<br>同一格的照片只算一格，预估覆盖数可能多于新增数。近一年免费，更早年份和撤销导入需 Pro。<br>邮票在本页制作，成图不带原照片的定位信息。 <a href="support.html">使用帮助</a></p></div><a target="_blank" rel="noreferrer noopener" href="https://apps.apple.com/app/apple-store/id6761253224?pt=128508980&amp;ct=pg_stamp_cn_261226&amp;mt=8">在 App Store 看像素足迹 ↗</a></footer>
@@ -79,16 +89,17 @@ function render(){s=111;[ink,hot,mid]=pal[which];g.clearRect(0,0,1200,1360);rect
  for(let x=20;x<1200;x+=40){dot(x,0,11,ink);dot(x,1360,11,ink)}
  for(let y=20;y<1360;y+=40){dot(0,y,11,ink);dot(1200,y,11,ink)}g.globalCompositeOperation='source-over'
 }
+$('mapLink').href=document.querySelector('footer a[href^="https://apps.apple.com/"]').href;
 let stampURL='';
-function forget(){if(stampURL){stampURL='';$('preview').hidden=true;$('preview').removeAttribute('src');$('status').textContent=''}}
-let pending=false;function update(){forget();if(!pending){pending=requestAnimationFrame(()=>{render();pending=false})}}
+function forget(){$('after').hidden=true;$('status').textContent='';if(stampURL){stampURL='';$('preview').hidden=true;$('preview').removeAttribute('src')}}
+let pending=false;function update(){if(stampURL||!$('after').hidden)forget();if(!pending){pending=requestAnimationFrame(()=>{render();pending=false})}}
 for(const x of ['place','when','zoom'])$(x).oninput=update;
 const colors=[...document.querySelectorAll('.inks button')];colors.forEach((b,i)=>b.onclick=()=>{which=i;colors.forEach((a,j)=>a.setAttribute('aria-pressed',j===which));update()})
 $('choose').onclick=()=>$('pick').click()
 $('pick').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;e.target.value='';forget();const my=++serial;
  if(!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type)||file.size>25000000){$('status').textContent='试试 25 MB 以内的 JPG 或 PNG。';return}
- const u=URL.createObjectURL(file);try{const pic=new Image();pic.src=u;await pic.decode();if(my!==serial)return;
+ const u=URL.createObjectURL(file);try{const pic=new Image();pic.src=u;await pic.decode();if(my!==serial)return;forget();
  if(!pic.width||pic.width*pic.height>52000000)throw new Error();
  img=pic;start=null;dx=dy=0;$('zoom').value='1';$('loaded').hidden=false;$('status').textContent='已在本机处理。分享前请检查人脸和地名。';$('place').value='';$('when').value='';update()
  }catch{if(my===serial)$('status').textContent='暂时读不了这张，换一张较小的 JPG 或 PNG 吧。'}finally{URL.revokeObjectURL(u)}
@@ -97,15 +108,39 @@ $('reset').onclick=()=>{serial++;forget();img=null;start=null;$('loaded').hidden
 C.onpointerdown=e=>{if(!img)return;start=[e.clientX,e.clientY,dx,dy];C.setPointerCapture(e.pointerId)}
 C.onpointermove=e=>{if(!start||!img)return;const f=1200/C.clientWidth,a=Math.PI/60,x=e.clientX-start[0],y=e.clientY-start[1];dx=start[2]+(x*Math.cos(a)-y*Math.sin(a))*f;dy=start[3]+(x*Math.sin(a)+y*Math.cos(a))*f;update()}
 C.onpointercancel=C.onpointerup=()=>{start=null}
-$('save').onclick=()=>{
- forget();if(pending){cancelAnimationFrame(pending);pending=false}render();
- if(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches||('ontouchstart' in window && innerWidth<768)){
-   stampURL=C.toDataURL('image/png');
-   $('preview').src=stampURL;$('preview').hidden=false;$('status').textContent='长按下方邮票保存。分享前请检查人脸和地名。';
-   $('status').scrollIntoView({block:'nearest'});$('preview').scrollIntoView({block:'nearest'});
+function triptych(){
+ const sheet=document.createElement('canvas');sheet.width=3000;sheet.height=1200;
+ const ctx=sheet.getContext('2d'),selected=which;
+ ctx.fillStyle='#e6e1d6';ctx.fillRect(0,0,3000,1200);
+ ctx.imageSmoothingQuality='high';ctx.shadowColor='#2f281f38';ctx.shadowBlur=14;ctx.shadowOffsetY=9;
+ try{
+  for(which=0;which<3;which++){render();ctx.drawImage(C,60+975*which,73,930,1054)}
+ }finally{which=selected;render()}
+ return sheet
+}
+function save(strip){
+ forget();if(pending){cancelAnimationFrame(pending);pending=false}
+ let url;
+ try{
+  const exported=strip?triptych():C;
+  if(!strip)render();
+  url=exported.toDataURL('image/png');
+  if(!url.startsWith('data:image/png'))throw new Error()
+ }catch{ $('status').textContent='没能生成图片，请试试小一点的照片或单张保存。';return }
+ const touch=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches||('ontouchstart' in window && innerWidth<768);
+ if(img)$('after').hidden=false;
+ if(touch){
+   stampURL=url;
+   $('preview').src=url;$('preview').hidden=false;
+   $('preview').alt=strip?'长按保存三色连票':'长按保存刚做好的邮票';
+   $('status').textContent='请长按成图保存，分享前检查人脸和地名。';
+   const preview=$('preview');
+   preview.decode().then(()=>{if(stampURL===url)$('result').scrollIntoView({block:'nearest'})}).catch(()=>{});
  }else{
-   const a=document.createElement('a');a.href=C.toDataURL('image/png');a.download='旅行邮票.png';a.click();
+   const a=document.createElement('a');a.href=url;a.download=strip?'旅行邮票-三色连票.png':'旅行邮票.png';a.click();
  }
 }
+$('save').onclick=()=>save(false);
+$('strip').onclick=()=>save(true);
 render()
 </script></html>
